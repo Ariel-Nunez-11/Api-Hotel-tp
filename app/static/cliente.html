@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel API - Portal de Clientes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-dark px-4 mb-4">
+    <span class="navbar-brand">🏨 Hotel API - Reservas Online</span>
+    <div class="text-light d-flex align-items-center gap-3">
+        <span>Usuario: <strong id="nav-username"></strong></span>
+        <span id="nav-rol" class="badge"></span>
+        <button class="btn btn-outline-light btn-sm" onclick="logout()">Cerrar Sesión</button>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div id="alert-box" class="alert d-none shadow-sm" role="alert"></div>
+
+    <div class="portal-header-cli p-3 mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="mb-0">🧳 Portal de Autogestión de Clientes</h4>
+            <small class="text-light">Buscá habitaciones disponibles, confirmá tu estadía y revisá tus reservas</small>
+        </div>
+        <button class="btn btn-sm btn-light" onclick="cargarMisReservas()">🔄 Actualizar Mis Reservas</button>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-7">
+            <div class="card p-4 mb-4">
+                <h5 class="fw-bold">1. Buscar Habitaciones Disponibles (GET)</h5>
+                <form onsubmit="buscarDisponiblesCli(event)" class="row g-2 align-items-end mt-1">
+                    <div class="col-sm-4">
+                        <label class="form-label small mb-1">Fecha Ingreso</label>
+                        <input type="date" id="cli-busq-inicio" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label small mb-1">Fecha Salida (inclusive)</label>
+                        <input type="date" id="cli-busq-fin" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label small mb-1">Precio Máximo ($)</label>
+                        <input type="number" id="cli-busq-precio" class="form-control form-control-sm" placeholder="Sin tope">
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Buscar Habitaciones Libres</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive mt-3">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Habitación</th>
+                                <th>Precio / Noche</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-disponibles-cli">
+                            <tr><td colspan="4" class="text-center text-muted small">Elegí tus fechas para ver habitaciones disponibles</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card p-4 border-start border-success border-4">
+                <h5 class="fw-bold text-success">2. Confirmar Nueva Reserva (POST)</h5>
+                <form onsubmit="crearReserva(event)" class="row g-2 mt-1">
+                    <div class="col-sm-4">
+                        <label class="form-label small mb-1">ID Habitación</label>
+                        <input type="number" id="res-hab-id" class="form-control form-control-sm" required placeholder="Ej: 1">
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label small mb-1">Desde</label>
+                        <input type="date" id="res-inicio" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label small mb-1">Hasta (inclusive)</label>
+                        <input type="date" id="res-fin" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-12 mt-3">
+                        <button type="submit" class="btn btn-success btn-sm w-100">Confirmar Reserva Ahora</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-1">📅 Mis Reservas Confirmadas</h5>
+                <p class="text-muted small mb-3">Listado en tiempo real de tus reservas activas en el hotel.</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID Reserva</th>
+                                <th>Habitación ID</th>
+                                <th>Fecha</th>
+                                <th>Cancelar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-mis-reservas">
+                            <tr><td colspan="4" class="text-center text-muted small">Aún no tenés reservas registradas.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/api.js"></script>
+<script src="/static/js/cliente.js"></script>
+</body>
+</html>

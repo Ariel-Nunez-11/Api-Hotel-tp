@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel API - Portal de Empleados</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-dark px-4 mb-4">
+    <span class="navbar-brand">🏨 Hotel API - Administración</span>
+    <div class="text-light d-flex align-items-center gap-3">
+        <span>Usuario: <strong id="nav-username"></strong></span>
+        <span id="nav-rol" class="badge"></span>
+        <button class="btn btn-outline-light btn-sm" onclick="logout()">Cerrar Sesión</button>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div id="alert-box" class="alert d-none shadow-sm" role="alert"></div>
+
+    <div class="portal-header-emp p-3 mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="mb-0">🛠️ Panel de Control - Administración Hotelera</h4>
+            <small class="text-light opacity-75">Gestión de inventario, disponibilidad y padrón general de reservas</small>
+        </div>
+        <button class="btn btn-sm btn-light" onclick="cargarDatosEmpleado()">🔄 Actualizar Tablas</button>
+    </div>
+
+    <!-- Fila 1: ABM + Inventario -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card p-3 mb-3">
+                <h6 class="fw-bold">➕ Dar de Alta Habitación (POST)</h6>
+                <form onsubmit="crearHabitacion(event)" class="mt-2">
+                    <input type="number" id="hab-numero" class="form-control form-control-sm mb-2" placeholder="N° Habitación (ej: 103)" required>
+                    <input type="number" step="0.01" id="hab-precio" class="form-control form-control-sm mb-2" placeholder="Precio por noche ($)" required>
+                    <button class="btn btn-sm btn-primary w-100">Crear Habitación</button>
+                </form>
+            </div>
+
+            <div class="card p-3">
+                <h6 class="fw-bold">💲 Modificar Precio por ID (PUT)</h6>
+                <div class="input-group input-group-sm mt-2">
+                    <input type="number" id="mod-hab-id" class="form-control" placeholder="ID Hab.">
+                    <input type="number" step="0.01" id="mod-hab-precio" class="form-control" placeholder="Nuevo $">
+                    <button class="btn btn-warning" onclick="modificarPrecio()">Actualizar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card p-3 h-100">
+                <h6 class="fw-bold mb-2">🏢 Inventario Completo de Habitaciones</h6>
+                <div class="table-responsive" style="max-height: 230px;">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>N° Habitación</th>
+                                <th>Precio / Noche</th>
+                                <th>Estado Actual</th>
+                                <th>Acción Rápida</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-inventario-emp"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fila 2: Reservas + Disponibles -->
+    <div class="row g-4">
+        <div class="col-md-7">
+            <div class="card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0 fw-bold">📋 Habitaciones Reservadas (Padrón General)</h5>
+                    <div class="input-group input-group-sm" style="width: 240px;">
+                        <input type="date" id="emp-filtro-fecha" class="form-control">
+                        <button class="btn btn-secondary" onclick="filtrarReservasFechaEmp()">Filtrar</button>
+                        <button class="btn btn-outline-secondary" onclick="cargarReservasEmpleado()">Todas</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID Reserva</th>
+                                <th>Habitación ID</th>
+                                <th>Cliente (Usuario ID)</th>
+                                <th>Fecha Reservada</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-reservas-emp"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-2">🔍 Consultar Disponibles por Rango</h5>
+                <form onsubmit="buscarDisponiblesEmp(event)" class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="small">Desde</label>
+                        <input type="date" id="emp-busq-inicio" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="small">Hasta</label>
+                        <input type="date" id="emp-busq-fin" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-sm btn-primary w-100">Ver Habitaciones Libres</button>
+                    </div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr><th>ID</th><th>N° Hab</th><th>Precio</th><th>Estado</th></tr>
+                        </thead>
+                        <tbody id="tabla-disponibles-emp">
+                            <tr><td colspan="4" class="text-muted text-center small">Seleccioná fechas para ver libres</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/api.js"></script>
+<script src="/static/js/empleado.js"></script>
+</body>
+</html>
